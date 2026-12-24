@@ -9,6 +9,7 @@ import decimal
 import errno
 import fnmatch
 import fractions
+import glob
 import itertools
 import locale
 import os
@@ -1208,7 +1209,10 @@ class EnvironTests(mapping_tests.BasicTestMappingProtocol):
         self.assertEqual(repr(env), f"environ({{{formatted_items}}})")
 
     def test_get_exec_path(self):
-        defpath_list = os.defpath.split(os.pathsep)
+        # Fluffy's defpath is a pattern: every package's bin
+        self.assertEqual(os.defpath, '/sw/*/bin')
+        defpath_list = sorted(glob.glob(os.defpath))
+        self.assertTrue(defpath_list)
         test_path = ['/monty', '/python', '', '/flying/circus']
         test_env = {'PATH': os.pathsep.join(test_path)}
 
