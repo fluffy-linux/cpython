@@ -377,14 +377,27 @@ DefaultVerifyPaths = namedtuple("DefaultVerifyPaths",
     "cafile capath openssl_cafile_env openssl_cafile openssl_capath_env "
     "openssl_capath")
 
+def _default_path(paths, exists):
+    """The first path of a search list with wildcards that exists() likes.
+
+    OpenSSL's two defaults may be such lists, and it reads all of each.
+    """
+    if os.name == 'posix':
+        import posix
+        for path in posix._glob(paths, posix.GLOB_PATHS | posix.GLOB_NOESCAPE):
+            if exists(path):
+                return path
+    return paths
+
+
 def get_default_verify_paths():
     """Return paths to default cafile and capath.
     """
     parts = _ssl.get_default_verify_paths()
 
     # environment vars shadow paths
-    cafile = os.environ.get(parts[0], parts[1])
-    capath = os.environ.get(parts[2], parts[3])
+    cafile = os.environ.get(parts[0], _default_path(parts[1], os.path.isfile))
+    capath = os.environ.get(parts[2], _default_path(parts[3], os.path.isdir))
 
     return DefaultVerifyPaths(cafile if os.path.isfile(cafile) else None,
                               capath if os.path.isdir(capath) else None,

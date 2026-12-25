@@ -776,6 +776,35 @@ class BasicSocketTests(unittest.TestCase):
             self.assertEqual(paths.cafile, CERTFILE)
             self.assertEqual(paths.capath, CAPATH)
 
+    @unittest.skipUnless(os.name == "posix", "search lists are for POSIX")
+    def test_get_default_verify_paths_list(self):
+        # Fluffy's OpenSSL has a search list with wildcards for each default:
+        # the first path that exists, and is a file or a directory, is given.
+        with os_helper.temp_dir() as tmp:
+            os.makedirs(f"{tmp}/a/cert.pem")
+            os.makedirs(f"{tmp}/b/certs")
+            os_helper.create_empty_file(f"{tmp}/b/cert.pem")
+            os.makedirs(f"{tmp}/c/certs")
+            parts = ("SSL_CERT_FILE", f"{tmp}/none/cert.pem:{tmp}/*/cert.pem",
+                     "SSL_CERT_DIR", f"{tmp}/none/certs:{tmp}/*/certs")
+            with (unittest.mock.patch("_ssl.get_default_verify_paths",
+                                      return_value=parts) as default,
+                  os_helper.EnvironmentVarGuard() as env):
+                env.unset("SSL_CERT_FILE", "SSL_CERT_DIR")
+                paths = ssl.get_default_verify_paths()
+                self.assertEqual(paths[:2], (f"{tmp}/b/cert.pem",
+                                             f"{tmp}/b/certs"))
+                self.assertEqual(paths[2:], parts)
+
+                env["SSL_CERT_FILE"] = f"{tmp}/none/cert.pem"
+                self.assertIsNone(ssl.get_default_verify_paths().cafile)
+                env.unset("SSL_CERT_FILE")
+
+                default.return_value = ("SSL_CERT_FILE", f"{tmp}/*/none.pem",
+                                        "SSL_CERT_DIR", f"{tmp}/*/none")
+                self.assertEqual(ssl.get_default_verify_paths()[:2],
+                                 (None, None))
+
     @unittest.skipUnless(sys.platform == "win32", "Windows specific")
     def test_enum_certificates(self):
         self.assertTrue(ssl.enum_certificates("CA"))
