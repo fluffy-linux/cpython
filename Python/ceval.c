@@ -382,6 +382,10 @@ _Py_EnterRecursiveCallUnchecked(PyThreadState *tstate)
 #  define Py_C_STACK_SIZE 4000000
 #endif
 
+#if defined(__wasm__) && defined(__linux__)
+#  include <sys/resource.h>       // getrlimit()
+#endif
+
 #if defined(__EMSCRIPTEN__)
 
 // Temporary workaround to make `pthread_getattr_np` work on Emscripten.
@@ -474,6 +478,15 @@ hardware_stack_limits(uintptr_t *base, uintptr_t *top, uintptr_t sp)
     if (err == 0) {
         *base = ((uintptr_t)stack_addr) + guard_size;
         *top = (uintptr_t)stack_addr + stack_size;
+#    if defined(__wasm__) && defined(__linux__)
+        // Every thread has the same of the engine's stack, whatever its C stack.
+        struct rlimit limit;
+        if (getrlimit(RLIMIT_STACK, &limit) == 0
+            && *top - *base > limit.rlim_cur)
+        {
+            *base = *top - limit.rlim_cur;
+        }
+#    endif
         return;
     }
 #  endif
@@ -1164,6 +1177,7 @@ _PyEval_EvalFrameDefault(PyThreadState *tstate, _PyInterpreterFrame *frame, int 
     assert(tstate->current_frame == NULL || tstate->current_frame->stackpointer != NULL);
 #endif
     _PyEntryFrame entry;
+    _Py_TAKE_WASM_STACK(600);
 
     if (_Py_EnterRecursiveCallTstate(tstate, "")) {
         assert(frame->owner != FRAME_OWNED_BY_INTERPRETER);
@@ -3551,6 +3565,7 @@ PyUnstable_Eval_RequestCodeExtraIndex(freefunc free)
 /* Implement Py_EnterRecursiveCall() and Py_LeaveRecursiveCall() as functions
    for the limited API. */
 
+#undef Py_EnterRecursiveCall    // (a macro on WebAssembly)
 int Py_EnterRecursiveCall(const char *where)
 {
     return _Py_EnterRecursiveCall(where);

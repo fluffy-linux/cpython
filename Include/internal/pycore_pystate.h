@@ -307,8 +307,29 @@ static uintptr_t return_pointer_as_int(char* p) {
 }
 #endif
 
-static inline uintptr_t
+/* On WebAssembly a call takes room on two stacks.  The C stack holds only the
+ * variables whose address is taken.  All the rest is on the engine's own
+ * stack, which no program can look at, and which ends first: the kernel says
+ * where, as RLIMIT_STACK.  So a function that asks for the stack pointer takes
+ * some room on the C stack besides its own, so that a level of recursion takes
+ * no less there than on the engine's: then the C stack says how full both are.
+ * Measured in V8's unoptimized code, whose frames are the largest: a level
+ * takes 250 to 600 bytes of the engine's stack in plain C, 2000 to 3200 with
+ * _PyEval_EvalFrameDefault() in it, which has some 1900 on the C stack itself.
+ */
+#if defined(__wasm__) && defined(__linux__)
+#  define _Py_TAKE_WASM_STACK(bytes) \
+    do { \
+        char room[bytes]; \
+        __asm__ volatile("" : : "r"(room)); \
+    } while (0)
+#else
+#  define _Py_TAKE_WASM_STACK(bytes) ((void)0)
+#endif
+
+static inline Py_ALWAYS_INLINE uintptr_t
 _Py_get_machine_stack_pointer(void) {
+    _Py_TAKE_WASM_STACK(600);
 #if _Py__has_builtin(__builtin_frame_address) || defined(__GNUC__)
     return (uintptr_t)__builtin_frame_address(0);
 #elif defined(_MSC_VER)
@@ -320,7 +341,7 @@ _Py_get_machine_stack_pointer(void) {
 #endif
 }
 
-static inline intptr_t
+static inline Py_ALWAYS_INLINE intptr_t
 _Py_RecursionLimit_GetMargin(PyThreadState *tstate)
 {
     _PyThreadStateImpl *_tstate = (_PyThreadStateImpl *)tstate;

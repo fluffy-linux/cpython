@@ -3189,6 +3189,8 @@ _Py_Dealloc(PyObject *op)
     unsigned long gc_flag = type->tp_flags & Py_TPFLAGS_HAVE_GC;
     destructor dealloc = type->tp_dealloc;
     PyThreadState *tstate = _PyThreadState_GET();
+    // With the type's function, which it calls through a pointer.
+    _Py_TAKE_WASM_STACK(1200);
     intptr_t margin = _Py_RecursionLimit_GetMargin(tstate);
     if (margin < 2 && gc_flag) {
         _PyTrash_thread_deposit_object(tstate, (PyObject *)op);

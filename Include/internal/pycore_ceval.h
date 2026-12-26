@@ -197,7 +197,7 @@ extern void _PyEval_DeactivateOpCache(void);
 
 /* --- _Py_EnterRecursiveCall() ----------------------------------------- */
 
-static inline int _Py_MakeRecCheck(PyThreadState *tstate)  {
+static inline Py_ALWAYS_INLINE int _Py_MakeRecCheck(PyThreadState *tstate)  {
     uintptr_t here_addr = _Py_get_machine_stack_pointer();
     _PyThreadStateImpl *_tstate = (_PyThreadStateImpl *)tstate;
     // Overflow if stack pointer is between soft limit and the base of the hardware stack.
@@ -219,12 +219,12 @@ PyAPI_FUNC(int) _Py_CheckRecursiveCall(
 int _Py_CheckRecursiveCallPy(
     PyThreadState *tstate);
 
-static inline int _Py_EnterRecursiveCallTstate(PyThreadState *tstate,
-                                               const char *where) {
+static inline Py_ALWAYS_INLINE int
+_Py_EnterRecursiveCallTstate(PyThreadState *tstate, const char *where) {
     return (_Py_MakeRecCheck(tstate) && _Py_CheckRecursiveCall(tstate, where));
 }
 
-static inline int _Py_EnterRecursiveCall(const char *where) {
+static inline Py_ALWAYS_INLINE int _Py_EnterRecursiveCall(const char *where) {
     PyThreadState *tstate = _PyThreadState_GET();
     return _Py_EnterRecursiveCallTstate(tstate, where);
 }
@@ -235,7 +235,7 @@ static inline void _Py_LeaveRecursiveCallTstate(PyThreadState *tstate) {
 
 PyAPI_FUNC(void) _Py_InitializeRecursionLimits(PyThreadState *tstate);
 
-static inline int _Py_ReachedRecursionLimit(PyThreadState *tstate)  {
+static inline Py_ALWAYS_INLINE int _Py_ReachedRecursionLimit(PyThreadState *tstate)  {
     uintptr_t here_addr = _Py_get_machine_stack_pointer();
     _PyThreadStateImpl *_tstate = (_PyThreadStateImpl *)tstate;
     assert(_tstate->c_stack_hard_limit != 0);

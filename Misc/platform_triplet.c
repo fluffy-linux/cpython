@@ -222,6 +222,8 @@ PLATFORM_TRIPLET=riscv64-linux-LIBC
 #  else
 #   error unknown platform triplet
 #  endif
+# elif defined(__wasm64__)
+PLATFORM_TRIPLET=wasm64-linux-LIBC
 # else
 #   error unknown platform triplet
 # endif

@@ -31758,8 +31758,8 @@ case $ac_sys_system in #(
 esac
 
 
-case $host_cpu in #(
-  wasm32|wasm64) :
+case $ac_sys_system in #(
+  Emscripten|WASI) :
     MODULE_BUILDTYPE=static ;; #(
   *) :
     MODULE_BUILDTYPE=${MODULE_BUILDTYPE:-shared}

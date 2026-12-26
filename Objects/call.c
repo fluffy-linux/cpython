@@ -204,6 +204,8 @@ _PyObject_MakeTpCall(PyThreadState *tstate, PyObject *callable,
     assert(nargs >= 0);
     assert(nargs == 0 || args != NULL);
     assert(keywords == NULL || PyTuple_Check(keywords) || PyDict_Check(keywords));
+    // With type_call(), tp_new and tp_init, called through pointers.
+    _Py_TAKE_WASM_STACK(1200);
 
     /* Slow path: build a temporary tuple for positional arguments and a
      * temporary dictionary for keyword arguments (if any) */

@@ -13,6 +13,8 @@
 #  else
 #    define MAXSTACK 4000
 #  endif
+#elif defined(__wasm__) && defined(__linux__)
+#  define MAXSTACK 3000
 #else
 #  define MAXSTACK 6000
 #endif

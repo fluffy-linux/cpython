@@ -60,6 +60,20 @@ PyAPI_FUNC(int) Py_GetRecursionLimit(void);
 PyAPI_FUNC(int) Py_EnterRecursiveCall(const char *where);
 PyAPI_FUNC(void) Py_LeaveRecursiveCall(void);
 
+#if defined(__wasm__) && defined(__linux__)
+/* The depth is measured on the C stack, where a function of WebAssembly may
+ * have nothing at all: so the caller takes some room there.  How much, and why:
+ * _Py_TAKE_WASM_STACK() in pycore_pystate.h. */
+static inline __attribute__((always_inline)) int
+_Py_EnterRecursiveCallWithRoom(const char *where)
+{
+    char room[600];
+    __asm__ volatile("" : : "r"(room));
+    return Py_EnterRecursiveCall(where);
+}
+#  define Py_EnterRecursiveCall(where) _Py_EnterRecursiveCallWithRoom(where)
+#endif
+
 PyAPI_FUNC(const char *) PyEval_GetFuncName(PyObject *);
 PyAPI_FUNC(const char *) PyEval_GetFuncDesc(PyObject *);
 
