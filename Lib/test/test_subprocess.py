@@ -2581,6 +2581,17 @@ class POSIXProcessTestCase(BaseTestCase):
         os.remove(fname)
         self.assertEqual(rc, 47)
 
+    def test_no_shell(self):
+        # The module _shell may be in a package that isn't there.
+        with import_helper.isolated_modules():
+            sys.modules['_shell'] = None
+            with self.assertRaises(ModuleNotFoundError) as cm:
+                subprocess.Popen("exit 3", shell=True)
+            self.assertEqual(cm.exception.name, '_shell')
+            # A shell that is named needs no module.
+            self.assertEqual(subprocess.call("exit 3", shell=True,
+                                             executable=support.unix_shell), 3)
+
     def test_specific_shell(self):
         # Issue #9265: Incorrect name passed as arg[0].
         shells = []

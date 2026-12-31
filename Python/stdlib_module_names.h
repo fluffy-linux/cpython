@@ -76,6 +76,7 @@ static const char* _Py_stdlib_module_names[] = {
 "_sha1",
 "_sha2",
 "_sha3",
+"_shell",
 "_signal",
 "_sitebuiltins",
 "_socket",

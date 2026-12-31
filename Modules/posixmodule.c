@@ -6112,16 +6112,22 @@ static long
 os_system_impl(PyObject *module, PyObject *command)
 /*[clinic end generated code: output=290fc437dd4f33a0 input=47c6f24b6dc92881]*/
 {
-    long result;
-    const char *bytes = PyBytes_AsString(command);
-
     if (PySys_Audit("os.system", "(O)", command) < 0) {
         return -1;
     }
 
-    Py_BEGIN_ALLOW_THREADS
-    result = system(bytes);
-    Py_END_ALLOW_THREADS
+    // What needs a shell is a module of its own.
+    PyObject *func = PyImport_ImportModuleAttrString("_shell", "system");
+    if (func == NULL) {
+        return -1;
+    }
+    PyObject *status = PyObject_CallOneArg(func, command);
+    Py_DECREF(func);
+    if (status == NULL) {
+        return -1;
+    }
+    long result = PyLong_AsLong(status);
+    Py_DECREF(status);
     return result;
 }
 #endif

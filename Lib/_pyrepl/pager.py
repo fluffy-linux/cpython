@@ -24,6 +24,12 @@ def get_pager() -> Pager:
         return plain_pager
     if sys.platform == "emscripten":
         return plain_pager
+    if sys.platform != "win32":
+        # Each pager is run by the shell.
+        try:
+            import _shell
+        except ModuleNotFoundError:
+            return plain_pager
     use_pager = os.environ.get('MANPAGER') or os.environ.get('PAGER')
     if use_pager:
         if sys.platform == 'win32': # pipes completely broken in Windows

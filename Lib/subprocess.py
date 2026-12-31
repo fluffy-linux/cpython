@@ -1845,14 +1845,10 @@ class Popen:
                 args = list(args)
 
             if shell:
-                # On Android the default shell is at '/system/bin/sh'.
-                unix_shell = (
-                    '/system/bin/sh' if hasattr(sys, 'getandroidapilevel')
-                    else ('/sw/bash/bin/bash' if os.path.exists('/sw/bash/bin/bash') else '/bin/sh')
-                )
-                args = [unix_shell, "-c"] + args
-                if executable:
-                    args[0] = executable
+                if not executable:
+                    # What needs a shell is a module of its own.
+                    from _shell import SHELL as executable
+                args = [executable, "-c"] + args
 
             if executable is None:
                 executable = args[0]

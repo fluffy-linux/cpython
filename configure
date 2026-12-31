@@ -775,6 +775,8 @@ MODULE__POSIXSHMEM_FALSE
 MODULE__POSIXSHMEM_TRUE
 MODULE__MULTIPROCESSING_FALSE
 MODULE__MULTIPROCESSING_TRUE
+MODULE__SHELL_FALSE
+MODULE__SHELL_TRUE
 MODULE__ZONEINFO_FALSE
 MODULE__ZONEINFO_TRUE
 MODULE__INTERPQUEUES_FALSE
@@ -32294,6 +32296,28 @@ then :
 fi
 
 
+        if test "$py_cv_module__shell" != "n/a"
+then :
+  py_cv_module__shell=yes
+fi
+   if test "$py_cv_module__shell" = yes; then
+  MODULE__SHELL_TRUE=
+  MODULE__SHELL_FALSE='#'
+else
+  MODULE__SHELL_TRUE='#'
+  MODULE__SHELL_FALSE=
+fi
+
+  as_fn_append MODULE_BLOCK "MODULE__SHELL_STATE=$py_cv_module__shell$as_nl"
+  if test "x$py_cv_module__shell" = xyes
+then :
+
+
+
+
+fi
+
+
 
   { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for stdlib extension module _multiprocessing" >&5
 printf %s "checking for stdlib extension module _multiprocessing... " >&6; }
@@ -35014,6 +35038,10 @@ Usually this means the macro was only invoked conditionally." "$LINENO" 5
 fi
 if test -z "${MODULE__ZONEINFO_TRUE}" && test -z "${MODULE__ZONEINFO_FALSE}"; then
   as_fn_error $? "conditional \"MODULE__ZONEINFO\" was never defined.
+Usually this means the macro was only invoked conditionally." "$LINENO" 5
+fi
+if test -z "${MODULE__SHELL_TRUE}" && test -z "${MODULE__SHELL_FALSE}"; then
+  as_fn_error $? "conditional \"MODULE__SHELL\" was never defined.
 Usually this means the macro was only invoked conditionally." "$LINENO" 5
 fi
 if test -z "${MODULE__MULTIPROCESSING_TRUE}" && test -z "${MODULE__MULTIPROCESSING_FALSE}"; then

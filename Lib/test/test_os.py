@@ -3689,6 +3689,25 @@ class PidTests(unittest.TestCase):
 
 
 @support.requires_subprocess()
+@unittest.skipUnless(os.name == 'posix' and support.has_subprocess_support,
+                     'requires a POSIX shell')
+class SystemTests(unittest.TestCase):
+    def test_status(self):
+        self.assertEqual(os.waitstatus_to_exitcode(os.system("exit 3")), 3)
+        self.assertEqual(os.system(b"test -n \"$BASH_VERSION\""), 0)
+
+    def test_null(self):
+        self.assertRaises(ValueError, os.system, "exit\0 3")
+
+    def test_no_shell(self):
+        # The module _shell may be in a package that isn't there.
+        with import_helper.isolated_modules():
+            sys.modules['_shell'] = None
+            with self.assertRaises(ModuleNotFoundError) as cm:
+                os.system("exit 3")
+            self.assertEqual(cm.exception.name, '_shell')
+
+
 class SpawnTests(unittest.TestCase):
     @staticmethod
     def quote_args(args):
