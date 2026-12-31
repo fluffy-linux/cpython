@@ -995,6 +995,9 @@ _PyConfig_InitPathConfig(PyConfig *config, int compute_path_config)
         !decode_to_dict(dict, "PYTHONPATH", PYTHONPATH) ||
         !decode_to_dict(dict, "VPATH", VPATH) ||
         !decode_to_dict(dict, "PLATLIBDIR", PLATLIBDIR) ||
+#ifndef MS_WINDOWS
+        !decode_to_dict(dict, "DYNLOADPATH", DYNLOADPATH) ||
+#endif
         !decode_to_dict(dict, "PYDEBUGEXT", PYDEBUGEXT) ||
         !int_to_dict(dict, "VERSION_MAJOR", PY_MAJOR_VERSION) ||
         !int_to_dict(dict, "VERSION_MINOR", PY_MINOR_VERSION) ||

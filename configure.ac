@@ -6516,6 +6516,15 @@ else
 fi],
 [AC_MSG_RESULT([no])])
 
+dnl Where packages have the extension modules of the standard library that
+dnl aren't in the package of Python itself.
+AC_ARG_WITH([dynload-path],
+  [AS_HELP_STRING([--with-dynload-path=PATTERN],
+                  [Further directories of the standard library's extension modules, by glob()])],
+  [DYNLOADPATH="$withval"],
+  [DYNLOADPATH=""]
+)
+AC_SUBST([DYNLOADPATH])
 
 dnl define LIBPL after ABIFLAGS and LDVERSION is defined.
 AC_SUBST([PY_ENABLE_SHARED])

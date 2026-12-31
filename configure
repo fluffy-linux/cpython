@@ -840,6 +840,7 @@ LIBREADLINE_CFLAGS
 WHEEL_PKG_DIR
 LIBPL
 PY_ENABLE_SHARED
+DYNLOADPATH
 PLATLIBDIR
 BINLIBDEST
 LIBPYTHON
@@ -1131,6 +1132,7 @@ with_libm
 with_libc
 enable_big_digits
 with_platlibdir
+with_dynload_path
 with_wheel_pkg_dir
 with_readline
 with_computed_gotos
@@ -1941,6 +1943,9 @@ Optional Packages:
                           system-dependent)
   --with-platlibdir=DIRNAME
                           Python library directory name (default is "lib")
+  --with-dynload-path=PATTERN
+                          Further directories of the standard library's
+                          extension modules, by glob()
   --with-wheel-pkg-dir=PATH
                           Directory of wheel packages used by ensurepip
                           (default: none)
@@ -27048,6 +27053,17 @@ fi
 else case e in #(
   e) { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: no" >&5
 printf "%s\n" "no" >&6; } ;;
+esac
+fi
+
+
+# Check whether --with-dynload-path was given.
+if test ${with_dynload_path+y}
+then :
+  withval=$with_dynload_path; DYNLOADPATH="$withval"
+else case e in #(
+  e) DYNLOADPATH=""
+ ;;
 esac
 fi
 

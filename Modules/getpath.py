@@ -36,6 +36,7 @@
 # WITH_NEXT_FRAMEWORK   -- [in] sysconfig.get_config_var(...)
 # VPATH             -- [in] sysconfig.get_config_var(...)
 # PLATLIBDIR        -- [in] sysconfig.get_config_var(...)
+# DYNLOADPATH       -- [in] sysconfig.get_config_var(...), not on Windows
 # PYDEBUGEXT        -- [in, opt] '_d' on Windows for debug builds
 # EXE_SUFFIX        -- [in, opt] '.exe' on Windows/Cygwin/similar
 # VERSION_MAJOR     -- [in] sys.version_info.major
@@ -805,6 +806,12 @@ elif not pythonpath_was_set:
             pythonpath.append(stdlib_dir)
         if platstdlib_dir:
             pythonpath.append(platstdlib_dir)
+        # Other packages may have some of the standard library's modules.
+        # (In the build directory they are all there.)
+        if DYNLOADPATH and not build_prefix:
+            for p in glob(DYNLOADPATH):
+                if p != platstdlib_dir:
+                    pythonpath.append(p)
 
     config['module_search_paths'] = pythonpath
     config['module_search_paths_set'] = 1

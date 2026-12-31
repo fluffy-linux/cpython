@@ -292,6 +292,58 @@ class MockGetPathTests(unittest.TestCase):
         actual = getpath(ns, expected)
         self.assertEqual(expected, actual)
 
+    def test_dynload_path_posix(self):
+        """Test the extension modules that other packages have."""
+        ns = MockPosixNamespace(
+            PREFIX="/sw/python",
+            DYNLOADPATH="/sw/*/lib/python9.8/lib-dynload",
+            argv0="python",
+            ENV_PATH="/sw/*/bin",
+        )
+        ns.add_known_xfile("/sw/python/bin/python")
+        ns.add_known_file("/sw/python/lib/python9.8/os.py")
+        for package in "python", "python-ssl", "python-bz2":
+            ns.add_known_dir(f"/sw/{package}/lib/python9.8/lib-dynload")
+        ns.add_known_dir("/sw/meson/lib/python9.8/site-packages")
+        expected = dict(
+            executable="/sw/python/bin/python",
+            prefix="/sw/python",
+            exec_prefix="/sw/python",
+            module_search_paths_set=1,
+            module_search_paths=[
+                "/sw/python/lib/python98.zip",
+                "/sw/python/lib/python9.8",
+                "/sw/python/lib/python9.8/lib-dynload",
+                "/sw/python-bz2/lib/python9.8/lib-dynload",
+                "/sw/python-ssl/lib/python9.8/lib-dynload",
+            ],
+        )
+        actual = getpath(ns, expected)
+        self.assertEqual(expected, actual)
+
+    def test_dynload_path_buildpath_posix(self):
+        """In the build directory no package's modules are used."""
+        ns = MockPosixNamespace(
+            argv0=r"/home/cpython/python",
+            PREFIX="/usr/local",
+            DYNLOADPATH="/sw/*/lib/python9.8/lib-dynload",
+        )
+        ns.add_known_xfile("/home/cpython/python")
+        ns.add_known_xfile("/usr/local/bin/python")
+        ns.add_known_file("/home/cpython/pybuilddir.txt", ["build/lib.linux-x86_64-9.8"])
+        ns.add_known_file("/home/cpython/Lib/os.py")
+        ns.add_known_dir("/home/cpython/lib-dynload")
+        ns.add_known_dir("/sw/python-ssl/lib/python9.8/lib-dynload")
+        expected = dict(
+            module_search_paths=[
+                "/usr/local/lib/python98.zip",
+                "/home/cpython/Lib",
+                "/home/cpython/build/lib.linux-x86_64-9.8",
+            ],
+        )
+        actual = getpath(ns, expected)
+        self.assertEqual(expected, actual)
+
     def test_buildpath_posix(self):
         """Test an in-build-tree layout on POSIX.
 
@@ -1010,6 +1062,7 @@ DEFAULT_NAMESPACE = dict(
     PYTHONPATH="",
     VPATH="",
     PLATLIBDIR="",
+    DYNLOADPATH="",
     PYDEBUGEXT="",
     VERSION_MAJOR=9,    # fixed version number for ease
     VERSION_MINOR=8,    # of testing
