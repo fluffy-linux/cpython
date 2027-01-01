@@ -11,6 +11,7 @@ import sys
 import tempfile
 import textwrap
 import unittest
+import unittest.mock
 import warnings
 from test.support import (
     force_not_colorized_test_class,
@@ -234,6 +235,14 @@ class RunModuleTestCase(unittest.TestCase, CodeExecutionMixin):
                     self.assertEqual(exc.name, expected_name)
                 else:
                     self.fail("Expected ImportError for %r" % mod_name)
+
+    def test_missing_module_message(self):
+        messages = {"spam": "Install spam4life"}
+        with unittest.mock.patch("traceback._MISSING_STDLIB_MODULE_MESSAGES", messages):
+            with self.assertRaisesRegex(ImportError, "^Install spam4life$"):
+                run_module("spam")
+            with self.assertRaisesRegex(ImportError, "^No module named eggs$"):
+                run_module("eggs")
 
     def test_library_module(self):
         self.assertEqual(run_module("runpy")["__name__"], "runpy")

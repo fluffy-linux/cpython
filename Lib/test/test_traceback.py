@@ -4860,6 +4860,26 @@ class MiscTest(unittest.TestCase):
 
         self.assertIn(b"Install 'spam4life' for 'spam'", stderr)
 
+    def test_missing_message_of_name(self):
+        # A module may leave names out where another module is missing.
+        messages = {'hashlib.spam': 'Install spam4life', 'eggs': 'Install eggs'}
+        with unittest.mock.patch.object(
+                traceback, '_MISSING_STDLIB_MODULE_MESSAGES', messages):
+            for code, message in (
+                ('import hashlib; hashlib.spam', 'Install spam4life'),
+                ('from hashlib import spam', 'Install spam4life'),
+                ('import eggs', 'Install eggs'),
+                ('from eggs import spam', 'Install eggs'),
+                ('from hashlib import ham', "cannot import name 'ham' from 'hashlib'"),
+                ('raise ImportError("broken", name="eggs")', 'broken'),
+            ):
+                with self.subTest(code=code):
+                    with self.assertRaises((ImportError, AttributeError)) as cm:
+                        exec(code, {})
+                    self.assertStartsWith(
+                        str(traceback.TracebackException.from_exception(cm.exception)),
+                        message)
+
     @unittest.skipIf(sys.platform == "win32", "Non-Windows test")
     def test_windows_only_module_error(self):
         try:

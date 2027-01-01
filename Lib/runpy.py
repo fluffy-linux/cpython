@@ -142,7 +142,9 @@ def _get_module_details(mod_name, error=ImportError):
         raise error(msg.format(mod_name, type(ex).__name__, ex),
                     **kwargs) from ex
     if spec is None:
-        raise error("No module named %s" % mod_name, **kwargs)
+        from traceback import _MISSING_STDLIB_MODULE_MESSAGES as messages
+        raise error(messages.get(mod_name, "No module named %s" % mod_name),
+                    **kwargs)
     if spec.submodule_search_locations is not None:
         if mod_name == "__main__" or mod_name.endswith(".__main__"):
             raise error("Cannot use package as __main__ module", **kwargs)

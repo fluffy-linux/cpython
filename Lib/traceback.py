@@ -10,6 +10,7 @@ import codeop
 import keyword
 import tokenize
 import io
+import types
 import _colorize
 
 from contextlib import suppress
@@ -1005,6 +1006,17 @@ class _ExceptionPrintContext:
                 yield textwrap.indent(text, indent_str, lambda line: True)
 
 
+def _missing_name(exc):
+    """What exc says is missing: a module, or a name of one (module.name)."""
+    match exc:
+        case (ImportError(name=str(module), name_from=str(name))
+              | AttributeError(name=str(name),
+                               obj=types.ModuleType(__name__=str(module)))):
+            return f"{module}.{name}"
+        case ModuleNotFoundError(name=str(module)):
+            return module
+
+
 class TracebackException:
     """An exception ready for rendering.
 
@@ -1098,6 +1110,8 @@ class TracebackException:
             self.msg = exc_value.msg
             self._is_syntax_error = True
             self._exc_metadata = getattr(exc_value, "_metadata", None)
+        elif message := _MISSING_STDLIB_MODULE_MESSAGES.get(_missing_name(exc_value)):
+            self._str = message
         elif exc_type and issubclass(exc_type, ImportError) and \
                 getattr(exc_value, "name_from", None) is not None:
             wrong_name = getattr(exc_value, "name_from", None)
@@ -1107,11 +1121,7 @@ class TracebackException:
         elif exc_type and issubclass(exc_type, ModuleNotFoundError):
             module_name = getattr(exc_value, "name", None)
             if module_name in sys.stdlib_module_names:
-                message = _MISSING_STDLIB_MODULE_MESSAGES.get(
-                    module_name,
-                    f"Standard library module {module_name!r} was not found"
-                )
-                self._str = message
+                self._str = f"Standard library module {module_name!r} was not found"
         elif exc_type and issubclass(exc_type, (NameError, AttributeError)) and \
                 getattr(exc_value, "name", None) is not None:
             wrong_name = getattr(exc_value, "name", None)
