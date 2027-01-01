@@ -455,6 +455,9 @@ class EnvBuilder:
 
     def _setup_pip(self, context):
         """Installs or upgrades pip in a virtual environment"""
+        # pip needs these, and where they aren't, ensurepip's own words would
+        # not be seen.
+        import pyexpat, zlib
         self._call_new_python(context, '-m', 'ensurepip', '--upgrade',
                               '--default-pip', stderr=subprocess.STDOUT)
 
