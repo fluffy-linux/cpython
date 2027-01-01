@@ -22,7 +22,7 @@ import warnings
 from test import support
 from test.support import _4G, bigmemtest
 from test.support import hashlib_helper
-from test.support.import_helper import import_fresh_module
+from test.support.import_helper import import_fresh_module, isolated_modules
 from test.support import requires_resource
 from test.support import threading_helper
 from http.client import HTTPException
@@ -330,6 +330,18 @@ class HashLibTestCase(unittest.TestCase):
     def test_unknown_hash(self):
         self.assertRaises(ValueError, hashlib.new, 'spam spam spam spam spam')
         self.assertRaises(TypeError, hashlib.new, 1)
+
+    @support.thread_unsafe("modifies sys.modules")
+    def test_unknown_hash_without_openssl(self):
+        # The module _hashlib may be in a package that isn't there.
+        with isolated_modules():
+            sys.modules.pop('hashlib', None)
+            sys.modules['_hashlib'] = None
+            import hashlib
+            self.assertEqual(hashlib.new('md5').name, 'md5')
+            with self.assertRaises(ValueError) as cm:
+                hashlib.new('ripemd160')
+            self.assertEqual(cm.exception.__cause__.name, '_hashlib')
 
     def test_new_upper_to_lower(self):
         self.assertEqual(hashlib.new("SHA256").name, "sha256")

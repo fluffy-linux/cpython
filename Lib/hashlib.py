@@ -120,7 +120,12 @@ def __get_builtin_constructor(name):
     if constructor is not None:
         return constructor
 
-    raise ValueError('unsupported hash type ' + name)
+    error = ValueError('unsupported hash type ' + name)
+    try:
+        import _hashlib  # OpenSSL has more types
+    except ImportError as e:
+        raise error from e
+    raise error
 
 
 def __get_openssl_constructor(name):

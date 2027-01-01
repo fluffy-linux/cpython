@@ -1393,7 +1393,13 @@ class HTTPCookieProcessor(BaseHandler):
 class UnknownHandler(BaseHandler):
     def unknown_open(self, req):
         type = req.type
-        raise URLError('unknown url type: %s' % type)
+        error = URLError('unknown url type: %s' % type)
+        if type == 'https':
+            try:
+                import ssl  # without it there is no HTTPSHandler
+            except ImportError as e:
+                raise error from e
+        raise error
 
 def parse_keqv_list(l):
     """Parse list of key=value strings where keys are not duplicated."""

@@ -1,5 +1,6 @@
 import unittest
 from test import support
+from test.support import import_helper
 from test.support import os_helper
 from test.support import requires_subprocess
 from test.support import warnings_helper
@@ -1877,6 +1878,17 @@ class HandlerTests(unittest.TestCase):
 
 
 class MiscTests(unittest.TestCase):
+
+    def test_https_without_ssl(self):
+        # The module _ssl may be in a package that isn't there.
+        opener = urllib.request.OpenerDirector()
+        opener.add_handler(urllib.request.UnknownHandler())
+        with import_helper.isolated_modules():
+            sys.modules['ssl'] = None
+            with self.assertRaisesRegex(urllib.error.URLError,
+                                        'unknown url type: https') as cm:
+                opener.open('https://localhost/')
+        self.assertEqual(cm.exception.__cause__.name, 'ssl')
 
     def opener_has_handler(self, opener, handler_class):
         self.assertTrue(any(h.__class__ == handler_class
