@@ -282,6 +282,10 @@ class BasicTest(BaseTest):
             out, err = check_output(cmd)
             self.assertEqual(pathlib.Path(out.strip().decode()),
                              pathlib.Path(expected), prefix)
+        # The modules of other packages are none of a venv's.
+        cmd[2] = 'import site, sys; print(site.PREFIXES == [sys.prefix] * 2)'
+        out, err = check_output(cmd)
+        self.assertEqual(out.strip(), b'True')
 
     @requireVenvCreate
     def test_sysconfig(self):

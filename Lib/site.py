@@ -654,6 +654,8 @@ def venv(known_paths):
         if system_site == "true":
             PREFIXES += [sys.base_prefix, sys.base_exec_prefix]
         else:
+            # Not "/sw/*" either.
+            PREFIXES = [sys.prefix, sys.exec_prefix]
             ENABLE_USER_SITE = False
 
     return known_paths
