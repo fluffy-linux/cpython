@@ -114,7 +114,7 @@ LONG_TIMEOUT = 5 * 60.0
 # that contains Python's regression test suite
 TEST_SUPPORT_DIR = os.path.dirname(os.path.abspath(__file__))
 TEST_HOME_DIR = os.path.dirname(TEST_SUPPORT_DIR)
-STDLIB_DIR = os.path.dirname(TEST_HOME_DIR)
+STDLIB_DIR = os.path.dirname(os.__file__)
 REPO_ROOT = os.path.dirname(STDLIB_DIR)
 
 
@@ -169,7 +169,7 @@ def load_package_tests(pkg_dir, loader, standard_tests, pattern):
     """
     if pattern is None:
         pattern = "test*"
-    top_dir = STDLIB_DIR
+    top_dir = os.path.dirname(TEST_HOME_DIR)
     package_tests = loader.discover(start_dir=pkg_dir,
                                     top_level_dir=top_dir,
                                     pattern=pattern)
