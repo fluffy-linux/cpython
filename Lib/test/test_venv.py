@@ -992,6 +992,19 @@ class EnsurePipTest(BaseTest):
         self.run_with_capture(venv.create, self.env_dir)
         self.assert_pip_not_installed()
 
+    def test_missing_module(self):
+        # The modules that pip needs may be in a package that isn't there.
+        code = (
+            'import runpy, sys, traceback\n'
+            'traceback._MISSING_STDLIB_MODULE_MESSAGES = {"pyexpat": "Install expat"}\n'
+            'sys.modules["pyexpat"] = None\n'
+            'sys.argv = ["venv", sys.argv[1]]\n'
+            'runpy.run_module("venv", run_name="__main__")\n')
+        p = subprocess.run([sys.executable, '-c', code, self.env_dir],
+                           capture_output=True, text=True)
+        self.assertEqual(p.returncode, 1)
+        self.assertEqual(p.stderr, 'Error: Install expat\n')
+
     def test_explicit_no_pip(self):
         rmtree(self.env_dir)
         self.run_with_capture(venv.create, self.env_dir, with_pip=False)
